@@ -181,7 +181,7 @@
                 @csrf
                 @method('PUT')
 
-                <flux:input label="{{__('name')}}" id="name" name="name" :value="old('name')" />
+                <flux:input label="{{__('Name')}}" id="name" name="name" :value="old('name')" />
 
 
                 <div data-flux-field class="relative {{ $errors->has('contractor_id') ? 'error' : '' }}">
