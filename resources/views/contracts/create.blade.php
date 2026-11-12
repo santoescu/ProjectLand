@@ -743,4 +743,5 @@
             });
         }
     </script>
+    @include('contracts.partials.name-suggestion', ['formSelector' => 'form[action="' . route('contracts.store') . '"]'])
 </x-layouts.app>

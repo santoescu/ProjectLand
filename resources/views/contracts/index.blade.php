@@ -404,6 +404,7 @@
     @include('partials.datatable-pagination')
 
     @push('scripts')
+        @include('contracts.partials.name-suggestion', ['formSelector' => '#editContractForm'])
         <script>
             window.contractChartAccountOptions = @json($chartAccountsForFront);
             window.contractBudgetSelectConfig = @json($budgetSelectConfig);
