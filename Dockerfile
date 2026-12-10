@@ -76,5 +76,5 @@ EXPOSE 8080
 
 # Servir Laravel
 # Se usa el router de Laravel para que rutas como /flux/flux.js lleguen a index.php
-CMD ["sh", "-c", "php -S 0.0.0.0:${PORT:-8080} -t public vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php"]
+CMD ["sh", "-c", "cd /var/www/html/public && php -S 0.0.0.0:${PORT:-8080} -t /var/www/html/public /var/www/html/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php"]
 
