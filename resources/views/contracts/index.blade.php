@@ -424,9 +424,29 @@
                         }
                     },
 
+                    loadedProjectId: null,
+                    loadedSubproject: '',
+
                     onProjectChange(projectId, subprojectToSelect = null) {
-                        const project = this.projects.find(item => item.id === projectId);
-                        const subprojects = project && Array.isArray(project.subprojects) ? project.subprojects : [];
+                        projectId = String(projectId ?? '');
+
+                        // El setValue programatico del select de proyecto dispara un @change sin subproyecto;
+                        // si es el mismo proyecto ya cargado, conservamos el subproyecto del contrato.
+                        if (subprojectToSelect === null && projectId === this.loadedProjectId) {
+                            subprojectToSelect = this.loadedSubproject;
+                        }
+
+                        this.loadedProjectId = projectId;
+                        this.loadedSubproject = subprojectToSelect ?? '';
+
+                        const project = this.projects.find(item => String(item.id) === projectId);
+                        const subprojects = project && Array.isArray(project.subprojects) ? [...project.subprojects] : [];
+                        const selected = this.loadedSubproject;
+
+                        // Si el contrato tiene un subproyecto que ya no esta en la lista, igual se muestra.
+                        if (selected && !subprojects.includes(selected)) {
+                            subprojects.push(selected);
+                        }
 
                         this.showSubproject = subprojects.length > 0;
 
@@ -438,7 +458,7 @@
 
                             this.fillSubprojectOptions(subprojects);
                             this.reInitHSSelect('#subproject');
-                            this.setHSSelectValue('#subproject', subprojectToSelect ?? '');
+                            this.setHSSelectValue('#subproject', selected);
                         });
                     },
 
