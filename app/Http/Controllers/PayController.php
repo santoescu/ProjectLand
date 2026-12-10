@@ -489,7 +489,11 @@ class PayController extends Controller
             ->filter(fn ($allocation) => filled($allocation['chartAccount_id']) && $allocation['amount'] > 0)
             ->values();
 
-        if ($allocations->isEmpty()) {
+        // Se valida abajo: basta con tener al menos un budget O un change order.
+        $hasCOInput = collect($data['change_order_allocations'] ?? [])
+            ->contains(fn ($a) => filled($a['chartAccount_id'] ?? null) && (float) ($a['amount'] ?? 0) != 0);
+
+        if ($allocations->isEmpty() && !$hasCOInput) {
             throw ValidationException::withMessages([
                 'payment_allocations' => __('Select at least one budget code for this contract.'),
             ]);
@@ -537,7 +541,10 @@ class PayController extends Controller
         }
 
         $data['payment_allocations'] = $allocations->all();
-        $data['chartAccount_id'] = $allocations->first()['chartAccount_id'];
+        $data['chartAccount_id'] = $allocations->first()['chartAccount_id']
+            ?? collect($data['change_order_allocations'] ?? [])
+                ->pluck('chartAccount_id')
+                ->first(fn ($id) => filled($id));
 
         // Process Change Order allocations
         $coBudgetByKey = collect($contract->change_order_budgets ?? [])
