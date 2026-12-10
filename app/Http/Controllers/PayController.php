@@ -443,6 +443,7 @@ class PayController extends Controller
         }
 
         $allowedChartAccountIds = collect($contract->contract_budgets ?? [])
+            ->merge($contract->change_order_budgets ?? [])
             ->pluck('chartAccount_id')
             ->map(fn ($id) => (string) $id)
             ->all();
