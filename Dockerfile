@@ -61,6 +61,9 @@ COPY --from=build-assets /app/public/build ./public/build
 # Instalar dependencias de Laravel
 RUN composer install --no-interaction --prefer-dist --optimize-autoloader
 
+# Publicar assets de Livewire con la version instalada en vendor (no se versionan en git)
+RUN php artisan vendor:publish --tag=livewire:assets --force
+
 # Construir Vite
 RUN npm install && npm run build
 
@@ -72,5 +75,6 @@ RUN chmod -R 777 storage bootstrap/cache
 EXPOSE 8080
 
 # Servir Laravel
-CMD ["sh", "-c", "php -S 0.0.0.0:${PORT:-8080} -t public"]
+# Se usa el router de Laravel para que rutas como /flux/flux.js lleguen a index.php
+CMD ["sh", "-c", "php -S 0.0.0.0:${PORT:-8080} -t public vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php"]
 
